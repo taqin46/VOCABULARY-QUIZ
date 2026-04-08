@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Builder - Oxford 3000</title>
+<style>
+/* Skema Warna 60:30:10 
+  60% Dominan: Kuning (#f4d35e)
+  30% Sekunder: Oranye (#ee964b)
+  10% Aksen: Maroon/Merah Gelap (#800000)
+*/
+:root {
+  --color-60: #f4d35e; /* Kuning */
+  --color-30: #ee964b; /* Oranye */
+  --color-10: #800000; /* Maroon */
+  --bg-light: #fffdf5;
+  --text-dark: #333;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-60);
+  color: var(--text-dark);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  background: var(--bg-light);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(128, 0, 0, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Header & Menu Burger */
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-10);
+  color: white;
+  padding: 15px 20px;
+}
+
+.header-titles {
+  text-align: center;
+  flex-grow: 1;
+}
+
+.header-titles h1 {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.header-titles p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.burger-menu {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 70px;
+  left: 20px;
+  background: white;
+  border: 2px solid var(--color-30);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 100;
+  width: 200px;
+}
+
+.dropdown-menu.active {
+  display: block;
+}
+
+.dropdown-menu div {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-10);
+}
+
+.dropdown-menu div:hover {
+  background: var(--color-60);
+}
+
+/* Info Bar */
+.info-bar {
+  background: var(--color-30);
+  color: white;
+  padding: 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* Content Area */
+.content {
+  padding: 30px;
+  min-height: 400px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+h2 {
+  color: var(--color-10);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Buttons */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border: 2px solid var(--color-30);
+  background: white;
+  color: var(--color-10);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: var(--color-30);
+  color: white;
+}
+
+.btn-secondary {
+  background: var(--color-60);
+  border-color: var(--color-60);
+  color: var(--color-10);
+  margin-top: 20px;
+}
+
+/* Flashcard */
+.flashcard-container {
+  perspective: 1000px;
+  width: 100%;
+  height: 250px;
+  margin: 20px 0;
+}
+
+.flashcard {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.flashcard.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.flashcard-front {
+  background: var(--color-60);
+  color: var(--color-10);
+  border: 4px solid var(--color-30);
+}
+
+.flashcard-back {
+  background: var(--color-30);
+  color: white;
+  transform: rotateY(180deg);
+  border: 4px solid var(--color-10);
+}
+
+.word-large { font-size: 36px; font-weight: bold; margin-bottom: 10px; }
+.word-example { font-size: 16px; font-style: italic; opacity: 0.9; margin-top: 15px; }
+
+/* Input Fill */
+.input-fill {
+  width: 100%;
+  padding: 15px;
+  font-size: 18px;
+  border: 2px solid var(--color-30);
+  border-radius: 8px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+/* Matching Grid */
+.matching-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.match-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-item {
+  padding: 15px;
+  background: white;
+  border: 2px solid var(--color-30);
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+  user-select: none;
+}
+
+.match-item:hover { background: var(--color-60); }
+.match-item.selected { background: var(--color-30); color: white; }
+.match-item.matched { 
+  background: #c8e6c9; 
+  border-color: #4caf50; 
+  color: #2e7d32; 
+  cursor: default; 
+  opacity: 0.8; 
+}
+
+/* Sub-menu matching */
+.sub-menu-row { display: flex; gap: 10px; margin-top: -10px; margin-bottom: 10px; }
+.sub-menu-row .btn { font-size: 14px; padding: 10px; }
+
+/* Quiz Options (Synonym/Antonym) */
+.quiz-options { display: grid; gap: 12px; margin-top: 20px; }
+.option {
+  padding: 15px;
+  border: 2px solid var(--color-30);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: bold;
+}
+.option:hover { background: var(--color-60); }
+.option.correct { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
+.option.incorrect { background: #ffcdd2; border-color: #f44336; color: #c62828; }
+
+/* Feedback & Stars */
+.feedback-text { text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0; min-height: 24px; color: var(--color-10); }
+
+.stars { 
+  font-size: 50px; 
+  margin: 20px 0; 
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.star {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.star.animate {
+  animation: popStar 0.5s forwards ease-out;
+}
+
+@keyframes popStar {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-container">
+    <button class="burger-menu" onclick="toggleMenu()">☰</button>
+    <div class="header-titles">
+      <h1>VOCABULARY BUILDER</h1>
+      <p>Mencari Arti Kata Bahasa Inggris</p>
+    </div>
+    <div style="width: 28px;"></div> </div>
+
+  <div class="dropdown-menu" id="burgerMenu">
+    <div onclick="goToScreen('home')">Home</div>
+    <div onclick="goToScreen('level')">Pilih Level</div>
+    <div onclick="goToScreen('model')">Pilih Model Quiz</div>
+  </div>
+
+  <div class="info-bar">
+    <span id="infoLevel">Level: -</span>
+    <span id="infoMode">Mode: -</span>
+  </div>
+
+  <div class="content">
+    
+    <div id="homeScreen" class="screen active">
+      <h2>Selamat Datang!</h2>
+      <p style="text-align: center; margin-bottom: 20px;">Tingkatkan penguasaan kosa kata Bahasa Inggris Anda dari The Oxford 3000.</p>
+      <button class="btn" onclick="goToScreen('level')">Mulai Sekarang</button>
+    </div>
+
+    <div id="levelScreen" class="screen">
+      <h2>Pilih Level Kosakata</h2>
+      <button class="btn" onclick="selectLevel('A1')">Level A1 (Basic)</button>
+      <button class="btn" onclick="selectLevel('A2')">Level A2 (Elementary)</button>
+      <button class="btn" onclick="selectLevel('B1')">Level B1 (Intermediate)</button>
+    </div>
+
+    <div id="modelScreen" class="screen">
+      <h2>Pilih Model Quiz</h2>
+      <button class="btn" onclick="selectModel('flashcard')">🎴 Flash Card</button>
+      <button class="btn" onclick="selectModel('fill')">✍️ Isikan Arti</button>
+      
+      <div style="text-align: center; font-weight: bold; margin-top: 15px; color: var(--color-10);">🔗 Mencocokkan Arti:</div>
+      <div class="sub-menu-row">
+        <button class="btn" onclick="selectModel('match_id')">Eng - Ind</button>
+        <button class="btn" onclick="selectModel('match_en')">Eng - Eng</button>
+      </div>
+
+      <button class="btn" onclick="selectModel('synonym')">📚 Cari Sinonim</button>
+      <button class="btn" onclick="selectModel('antonym')">⚡ Cari Antonim</button>
+    </div>
+
+    <div id="flashcardScreen" class="screen">
+      <h2 id="fcCounter">Kartu 1 / 10</h2>
+      <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="fcCard">
+          <div class="flashcard-face flashcard-front">
+            <div class="word-large" id="fcWordEn">Word</div>
+            <div class="word-example" id="fcExampleEn">Example sentence here.</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="word-large" id="fcWordId">Kata</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn" onclick="nextFlashcard()">Selanjutnya →</button>
+      </div>
+      <button class="btn btn-secondary" onclick="startGame()">🔀 Acak Kembali</button>
+    </div>
+
+    <div id="fillScreen" class="screen">
+      <h2>Ketikkan Artinya</h2>
+      <h3 style="text-align:center; margin-bottom:10px;">Soal <span id="fillCounter">1</span>/10</h3>
+      <div class="word-large" id="fillWord" style="text-align: center; color: var(--color-10);">WORD</div>
+      <input type="text" id="fillInput" class="input-fill" placeholder="Masukkan arti dalam bahasa indonesia..." autocomplete="off">
+      <button class="btn" onclick="checkFill()">Kirim Jawaban</button>
+      <div class="feedback-text" id="fillFeedback"></div>
+      <button class="btn btn-secondary" onclick="startGame()">🔀 Acak Kembali</button>
+    </div>
+
+    <div id="matchScreen" class="screen">
+      <h2>Mencocokkan Arti</h2>
+      <p style="text-align: center; font-size: 14px;">Klik kotak di kiri lalu pilih pasangannya di kanan.</p>
+      <div class="matching-grid">
+        <div class="match-column" id="matchLeft"></div>
+        <div class="match-column" id="matchRight"></div>
+      </div>
+      <div class="feedback-text" id="matchFeedback"></div>
+      <button class="btn btn-secondary" onclick="startGame()">🔀 Acak Kembali</button>
+    </div>
+
+    <div id="mcqScreen" class="screen">
+      <h2 id="mcqTitle">Pilih Sinonim/Antonim</h2>
+      <h3 style="text-align:center; margin-bottom:10px;">Soal <span id="mcqCounter">1</span>/10</h3>
+      <div class="word-large" id="mcqWord" style="text-align: center; color: var(--color-10);">WORD</div>
+      <div class="quiz-options" id="mcqOptions"></div>
+      <div class="feedback-text" id="mcqFeedback"></div>
+      <button class="btn btn-secondary" onclick="startGame()">🔀 Acak Kembali</button>
+    </div>
+
+    <div id="resultsScreen" class="screen" style="text-align: center;">
+      <h2 id="resultTitle">Hasil Akhir</h2>
+      <div class="stars" id="starsDisplay"></div>
+      <div id="scoreMessage" style="font-size: 28px; font-weight: bold; color: var(--color-10); margin-bottom: 10px;"></div>
+      <p id="scoreDetail" style="font-size: 18px; margin-bottom: 30px;"></p>
+      
+      <button class="btn" onclick="startGame()">Main Lagi (Acak Kata)</button>
+      <button class="btn btn-secondary" onclick="goToScreen('model')">Pilih Model Lain</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Dataset Lengkap dengan Definisi, Sinonim, Antonim, dan Contoh Kalimat
+const wordData = {
+  A1: [
+    { en: "Beautiful", id: "Cantik", en_def: "Very pleasing to look at", syn: ["Pretty", "Lovely", "Attractive"], ant: ["Ugly", "Hideous", "Plain"], ex: "She is a beautiful girl." },
+    { en: "Happy", id: "Bahagia", en_def: "Feeling or showing pleasure", syn: ["Joyful", "Glad", "Cheerful"], ant: ["Sad", "Unhappy", "Miserable"], ex: "I feel very happy today." },
+    { en: "Big", id: "Besar", en_def: "Of considerable size or extent", syn: ["Large", "Huge", "Giant"], ant: ["Small", "Tiny", "Little"], ex: "They live in a big house." },
+    { en: "Fast", id: "Cepat", en_def: "Moving at high speed", syn: ["Quick", "Rapid", "Swift"], ant: ["Slow", "Sluggish", "Leisurely"], ex: "He drives a fast car." },
+    { en: "Good", id: "Baik", en_def: "To be desired or approved of", syn: ["Excellent", "Great", "Fine"], ant: ["Bad", "Poor", "Terrible"], ex: "She is a good student." },
+    { en: "Hot", id: "Panas", en_def: "Having a high degree of heat", syn: ["Boiling", "Warm", "Scorching"], ant: ["Cold", "Freezing", "Cool"], ex: "The weather is hot today." },
+    { en: "Easy", id: "Mudah", en_def: "Achieved without great effort", syn: ["Simple", "Effortless", "Basic"], ant: ["Hard", "Difficult", "Complex"], ex: "The math test was easy." },
+    { en: "Rich", id: "Kaya", en_def: "Having a lot of money", syn: ["Wealthy", "Affluent", "Prosperous"], ant: ["Poor", "Broke", "Destitute"], ex: "He is a rich businessman." },
+    { en: "Strong", id: "Kuat", en_def: "Having physical power", syn: ["Powerful", "Mighty", "Tough"], ant: ["Weak", "Feeble", "Fragile"], ex: "You need to be strong to lift this." },
+    { en: "Clean", id: "Bersih", en_def: "Free from dirt", syn: ["Spotless", "Pure", "Tidy"], ant: ["Dirty", "Filthy", "Messy"], ex: "Keep your room clean." }
+  ],
+  A2: [
+    { en: "Accident", id: "Kecelakaan", en_def: "An unexpected and unfortunate event", syn: ["Crash", "Mishap", "Disaster"], ant: ["Blessing", "Success", "Intent"], ex: "He had a car accident." },
+    { en: "Believe", id: "Percaya", en_def: "Accept that something is true", syn: ["Trust", "Accept", "Think"], ant: ["Doubt", "Deny", "Reject"], ex: "I believe your story." },
+    { en: "Dangerous", id: "Berbahaya", en_def: "Able or likely to cause harm", syn: ["Risky", "Hazardous", "Unsafe"], ant: ["Safe", "Secure", "Harmless"], ex: "It is dangerous to walk alone." },
+    { en: "Important", id: "Penting", en_def: "Of great significance", syn: ["Crucial", "Vital", "Significant"], ant: ["Trivial", "Unimportant", "Minor"], ex: "This is an important meeting." },
+    { en: "Different", id: "Berbeda", en_def: "Not the same as another", syn: ["Various", "Distinct", "Unlike"], ant: ["Same", "Similar", "Alike"], ex: "We have different opinions." },
+    { en: "Difficult", id: "Sulit", en_def: "Needing much effort to accomplish", syn: ["Hard", "Tough", "Challenging"], ant: ["Easy", "Simple", "Effortless"], ex: "The exam was very difficult." },
+    { en: "Famous", id: "Terkenal", en_def: "Known about by many people", syn: ["Well-known", "Renowned", "Popular"], ant: ["Unknown", "Obscure", "Anonymous"], ex: "She is a famous singer." },
+    { en: "Useful", id: "Berguna", en_def: "Able to be used for a practical purpose", syn: ["Helpful", "Beneficial", "Handy"], ant: ["Useless", "Worthless", "Ineffective"], ex: "This tool is very useful." },
+    { en: "Terrible", id: "Mengerikan", en_def: "Extremely bad or serious", syn: ["Awful", "Horrible", "Dreadful"], ant: ["Wonderful", "Fantastic", "Great"], ex: "The food tasted terrible." },
+    { en: "Careful", id: "Hati-hati", en_def: "Avoiding potential danger", syn: ["Cautious", "Alert", "Watchful"], ant: ["Careless", "Reckless", "Rash"], ex: "Be careful crossing the street." }
+  ],
+  B1: [
+    { en: "Ambitious", id: "Ambisius", en_def: "Having a strong desire for success", syn: ["Determined", "Driven", "Aspiring"], ant: ["Lazy", "Apathetic", "Content"], ex: "He is an ambitious young man." },
+    { en: "Brilliant", id: "Cemerlang", en_def: "Exceptionally clever or talented", syn: ["Genius", "Intelligent", "Bright"], ant: ["Stupid", "Dull", "Foolish"], ex: "That is a brilliant idea!" },
+    { en: "Comprehensive", id: "Komprehensif", en_def: "Complete and including everything", syn: ["Thorough", "Full", "Extensive"], ant: ["Limited", "Partial", "Incomplete"], ex: "We need a comprehensive plan." },
+    { en: "Flexible", id: "Fleksibel", en_def: "Able to be easily modified", syn: ["Adaptable", "Adjustable", "Elastic"], ant: ["Rigid", "Stiff", "Inflexible"], ex: "My work schedule is flexible." },
+    { en: "Innovative", id: "Inovatif", en_def: "Featuring new methods; advanced", syn: ["Creative", "Inventive", "Original"], ant: ["Traditional", "Uncreative", "Old-fashioned"], ex: "An innovative software company." },
+    { en: "Significant", id: "Signifikan", en_def: "Sufficiently great or important", syn: ["Notable", "Meaningful", "Major"], ant: ["Insignificant", "Minor", "Trivial"], ex: "A significant improvement in sales." },
+    { en: "Essential", id: "Sangat Penting", en_def: "Absolutely necessary", syn: ["Crucial", "Vital", "Indispensable"], ant: ["Optional", "Unnecessary", "Extra"], ex: "Water is essential for life." },
+    { en: "Accurate", id: "Akurat", en_def: "Correct in all details", syn: ["Precise", "Exact", "Correct"], ant: ["Inaccurate", "Wrong", "Incorrect"], ex: "The weather forecast was accurate." },
+    { en: "Obvious", id: "Jelas", en_def: "Easily perceived or understood", syn: ["Clear", "Evident", "Apparent"], ant: ["Hidden", "Obscure", "Unclear"], ex: "It is obvious that he is lying." },
+    { en: "Frequent", id: "Sering", en_def: "Occurring or done many times", syn: ["Regular", "Repeated", "Common"], ant: ["Rare", "Infrequent", "Occasional"], ex: "She is a frequent visitor here." }
+  ]
+};
+
+// State Variables
+let currentLevel = 'A1';
+let currentMode = '';
+let currentQuiz = [];
+let currentIndex = 0;
+let score = 0;
+let maxItems = 10;
+
+// Matching State
+let matchData = [];
+let selectedLeft = null;
+let selectedRight = null;
+let matchScore = 0;
+
+function toggleMenu() {
+  document.getElementById('burgerMenu').classList.toggle('active');
+}
+
+function closeMenu() {
+  document.getElementById('burgerMenu').classList.remove('active');
+}
+
+function goToScreen(screenId) {
+  closeMenu();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId + 'Screen').classList.add('active');
+}
+
+function selectLevel(level) {
+  currentLevel = level;
+  document.getElementById('infoLevel').textContent = `Level: ${level}`;
+  goToScreen('model');
+}
+
+function selectModel(mode) {
+  currentMode = mode;
+  let modeName = '';
+  switch(mode) {
+    case 'flashcard': modeName = 'Flash Card'; break;
+    case 'fill': modeName = 'Isikan Arti'; break;
+    case 'match_id': modeName = 'Mencocokkan (Eng-Ind)'; break;
+    case 'match_en': modeName = 'Mencocokkan (Eng-Eng)'; break;
+    case 'synonym': modeName = 'Cari Sinonim'; break;
+    case 'antonym': modeName = 'Cari Antonim'; break;
+  }
+  document.getElementById('infoMode').textContent = `Mode: ${modeName}`;
+  startGame();
+}
+
+function shuffleArray(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+  closeMenu();
+  score = 0;
+  currentIndex = 0;
+  
+  // Ambil dan acak 10 kata dari level yang dipilih
+  let pool = [...wordData[currentLevel]];
+  currentQuiz = shuffleArray(pool).slice(0, 10);
+  maxItems = currentQuiz.length;
+
+  if (currentMode === 'flashcard') {
+    goToScreen('flashcard');
+    loadFlashcard();
+  } else if (currentMode === 'fill') {
+    goToScreen('fill');
+    document.getElementById('fillFeedback').textContent = '';
+    loadFill();
+  } else if (currentMode.startsWith('match')) {
+    goToScreen('match');
+    document.getElementById('matchFeedback').textContent = '';
+    loadMatching();
+  } else if (currentMode === 'synonym' || currentMode === 'antonym') {
+    goToScreen('mcq');
+    document.getElementById('mcqFeedback').textContent = '';
+    document.getElementById('mcqTitle').textContent = currentMode === 'synonym' ? 'Pilih Sinonim' : 'Pilih Antonim';
+    loadMCQ();
+  }
+}
+
+/* ================= FLASHCARD LOGIC ================= */
+function loadFlashcard() {
+  if (currentIndex >= maxItems) {
+    showResultsOnly("Semua flashcard telah dibaca!");
+    return;
+  }
+  const item = currentQuiz[currentIndex];
+  const card = document.getElementById('fcCard');
+  card.classList.remove('is-flipped');
+  
+  document.getElementById('fcCounter').textContent = `Kartu ${currentIndex + 1} / ${maxItems}`;
+  document.getElementById('fcWordEn').textContent = item.en;
+  document.getElementById('fcExampleEn').textContent = `"${item.ex}"`;
+  document.getElementById('fcWordId').textContent = item.id;
+}
+
+function flipCard() {
+  document.getElementById('fcCard').classList.toggle('is-flipped');
+}
+
+function nextFlashcard() {
+  currentIndex++;
+  loadFlashcard();
+}
+
+/* ================= FILL IN LOGIC ================= */
+function loadFill() {
+  if (currentIndex >= maxItems) {
+    calculateAndShowResults();
+    return;
+  }
+  const item = currentQuiz[currentIndex];
+  document.getElementById('fillCounter').textContent = currentIndex + 1;
+  document.getElementById('fillWord').textContent = item.en;
+  document.getElementById('fillInput').value = '';
+  document.getElementById('fillInput').focus();
+}
+
+function checkFill() {
+  const input = document.getElementById('fillInput').value.trim().toLowerCase();
+  const correct = currentQuiz[currentIndex].id.toLowerCase();
+  const feedback = document.getElementById('fillFeedback');
+
+  if (input === correct) {
+    score++;
+    feedback.textContent = "Benar!";
+    feedback.style.color = "#2e7d32";
+  } else {
+    feedback.textContent = `Salah! Jawaban: ${currentQuiz[currentIndex].id}`;
+    feedback.style.color = "#c62828";
+  }
+  
+  setTimeout(() => {
+    feedback.textContent = '';
+    currentIndex++;
+    loadFill();
+  }, 1500);
+}
+
+/* ================= MATCHING LOGIC ================= */
+function loadMatching() {
+  matchScore = 0;
+  selectedLeft = null;
+  selectedRight = null;
+  
+  // Ambil 5 kata saja untuk matching agar muat di layar
+  matchData = currentQuiz.slice(0, 5);
+  
+  let leftSide = matchData.map((obj, i) => ({ text: obj.en, index: i }));
+  let rightSide = matchData.map((obj, i) => ({ 
+    text: currentMode === 'match_id' ? obj.id : obj.en_def, 
+    index: i 
+  }));
+
+  leftSide = shuffleArray(leftSide);
+  rightSide = shuffleArray(rightSide);
+
+  const leftContainer = document.getElementById('matchLeft');
+  const rightContainer = document.getElementById('matchRight');
+  leftContainer.innerHTML = '';
+  rightContainer.innerHTML = '';
+
+  leftSide.forEach(item => {
+    let div = document.createElement('div');
+    div.className = 'match-item left-item';
+    div.textContent = item.text;
+    div.dataset.index = item.index;
+    div.onclick = () => selectMatch('left', div);
+    leftContainer.appendChild(div);
+  });
+
+  rightSide.forEach(item => {
+    let div = document.createElement('div');
+    div.className = 'match-item right-item';
+    div.textContent = item.text;
+    div.dataset.index = item.index;
+    div.onclick = () => selectMatch('right', div);
+    rightContainer.appendChild(div);
+  });
+}
+
+function selectMatch(side, element) {
+  if (element.classList.contains('matched')) return;
+
+  if (side === 'left') {
+    document.querySelectorAll('.left-item').forEach(el => el.classList.remove('selected'));
+    element.classList.add('selected');
+    selectedLeft = element;
+  } else {
+    document.querySelectorAll('.right-item').forEach(el => el.classList.remove('selected'));
+    element.classList.add('selected');
+    selectedRight = element;
+  }
+
+  if (selectedLeft && selectedRight) {
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  const leftIdx = selectedLeft.dataset.index;
+  const rightIdx = selectedRight.dataset.index;
+  const feedback = document.getElementById('matchFeedback');
+
+  if (leftIdx === rightIdx) {
+    selectedLeft.classList.remove('selected');
+    selectedLeft.classList.add('matched');
+    selectedRight.classList.remove('selected');
+    selectedRight.classList.add('matched');
+    matchScore++;
+    feedback.textContent = "Cocok!";
+    feedback.style.color = "#2e7d32";
+    
+    if (matchScore === 5) {
+      score = 10; // set perfect score
+      maxItems = 10;
+      setTimeout(() => {
+        document.getElementById('matchFeedback').textContent = "AMAZING!";
+        setTimeout(calculateAndShowResults, 1500);
+      }, 500);
+    }
+  } else {
+    selectedLeft.classList.remove('selected');
+    selectedRight.classList.remove('selected');
+    feedback.textContent = "Tidak cocok!";
+    feedback.style.color = "#c62828";
+  }
+  
+  selectedLeft = null;
+  selectedRight = null;
+  setTimeout(() => { if(matchScore < 5) feedback.textContent = ''; }, 1000);
+}
+
+/* ================= MCQ (SYNONYM/ANTONYM) LOGIC ================= */
+function loadMCQ() {
+  if (currentIndex >= maxItems) {
+    calculateAndShowResults();
+    return;
+  }
+  const item = currentQuiz[currentIndex];
+  document.getElementById('mcqCounter').textContent = currentIndex + 1;
+  document.getElementById('mcqWord').textContent = item.en;
+  
+  const correctAns = currentMode === 'synonym' ? item.syn[0] : item.ant[0];
+  let options = [correctAns];
+
+  // Cari 2 pengecoh secara acak dari database
+  let pool = wordData[currentLevel];
+  while (options.length < 3) {
+    let randItem = pool[Math.floor(Math.random() * pool.length)];
+    let distractor = currentMode === 'synonym' ? randItem.syn[0] : randItem.ant[0];
+    if (!options.includes(distractor)) options.push(distractor);
+  }
+
+  options = shuffleArray(options);
+  const container = document.getElementById('mcqOptions');
+  container.innerHTML = '';
+
+  options.forEach(opt => {
+    let div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt;
+    div.onclick = () => checkMCQ(opt, correctAns, div);
+    container.appendChild(div);
+  });
+}
+
+function checkMCQ(selected, correct, element) {
+  // Disable all options
+  document.querySelectorAll('.option').forEach(el => el.onclick = null);
+  
+  const feedback = document.getElementById('mcqFeedback');
+
+  if (selected === correct) {
+    element.classList.add('correct');
+    score++;
+    feedback.textContent = "Benar!";
+    feedback.style.color = "#2e7d32";
+  } else {
+    element.classList.add('incorrect');
+    feedback.textContent = `Salah! Jawaban: ${correct}`;
+    feedback.style.color = "#c62828";
+    // Highlight correct
+    document.querySelectorAll('.option').forEach(el => {
+      if (el.textContent === correct) el.classList.add('correct');
+    });
+  }
+
+  setTimeout(() => {
+    feedback.textContent = '';
+    currentIndex++;
+    loadMCQ();
+  }, 1500);
+}
+
+/* ================= RESULTS LOGIC ================= */
+function calculateAndShowResults() {
+  const percent = Math.round((score / maxItems) * 100);
+  let starsCount = 0;
+  let message = '';
+  let congratsWords = ['Bagus Sekali!', 'Hebat!', 'Luar Biasa!', 'Kerja Bagus!'];
+
+  // Logika 100 (3 bintang), 50-99 (2 bintang), 1-49 (1 bintang), 0 (0 bintang)
+  if (percent === 100) {
+    starsCount = 3;
+    message = 'Perfect!';
+  } else if (percent >= 50) {
+    starsCount = 2;
+    message = congratsWords[Math.floor(Math.random() * congratsWords.length)];
+  } else if (percent > 0) {
+    starsCount = 1;
+    message = 'Tetap Semangat!';
+  } else {
+    starsCount = 0;
+    message = 'Coba Lagi!';
+  }
+
+  let starsHTML = '';
+  for(let i=0; i<3; i++) {
+    if(i < starsCount) starsHTML += `<span class="star animate" style="animation-delay: ${i*0.2}s">⭐</span>`;
+    else starsHTML += `<span class="star animate" style="animation-delay: ${i*0.2}s; filter: grayscale(100%);">⭐</span>`;
+  }
+
+  document.getElementById('starsDisplay').innerHTML = starsHTML;
+  document.getElementById('scoreMessage').textContent = message;
+  document.getElementById('scoreDetail').textContent = `Nilai Anda: ${percent}% (${score} benar dari ${maxItems})`;
+  goToScreen('results');
+}
+
+function showResultsOnly(msg) {
+  document.getElementById('starsDisplay').innerHTML = '🌟';
+  document.getElementById('scoreMessage').textContent = msg;
+  document.getElementById('scoreDetail').textContent = 'Anda telah menyelesaikan mode ini.';
+  goToScreen('results');
+}
+
+// Enter key submit for Fill Mode
+document.getElementById('fillInput').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+      checkFill();
+    }
+});
+</script>
+
+</body>
+</html>
